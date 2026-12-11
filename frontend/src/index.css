@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark emergency-dispatch styling for free OpenStreetMap tiles */
+.qroute-dark-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(190deg) brightness(92%) contrast(92%) saturate(75%);
+}
+
+.qroute-dark-map .leaflet-container {
+  background: #020617;
+  font-family: inherit;
+}
+
+.qroute-dark-map .leaflet-control-attribution {
+  background: rgba(2, 6, 23, 0.78) !important;
+  color: #64748b !important;
+  font-size: 10px;
+}
+
+.qroute-dark-map .leaflet-control-attribution a {
+  color: #94a3b8 !important;
+}
+
+.qroute-dark-map .leaflet-tooltip {
+  background: #0f172a;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.7);
+  font-size: 11px;
+  padding: 4px 8px;
+}
+
+.qroute-dark-map .leaflet-tooltip-top::before {
+  border-top-color: #334155;
+}
+
+.qroute-glow-line {
+  filter: drop-shadow(0 0 6px rgba(45, 212, 191, 0.85));
+}
