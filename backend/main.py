@@ -15,7 +15,8 @@ except ImportError:
 app = FastAPI(title="Q-Route API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -87,6 +88,11 @@ PRESETS = [
         "blocked_edges": [["depot", "S1"]],
     },
 ]
+
+
+@app.get("/")
+def health_check():
+    return {"status": "ok", "service": "Q-Route API"}
 
 
 @app.get("/presets")
