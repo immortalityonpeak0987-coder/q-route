@@ -84,8 +84,8 @@ Measured on the **Haldia — Industrial Port Surge & NH-116 Blockade** preset (H
 
 | Solver | Route Distance | Runtime | Qubits Used | Circuit Depth | Optimality Match |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Classical Exact Baseline** | **20.20 km** | **0.45 ms** | 0 | — | 100.0% (Ground Truth) |
-| **Quantum QAOA (Qiskit Aer)** | **24.19 km** | **1154.70 ms** | 16 ($4^2$) | 24 | **83.5%** |
+| **Classical Exact Baseline** | **20.20 km** | **0.42 ms** | 0 | — | 100.0% (Ground Truth) |
+| **Quantum QAOA (Qiskit Aer)** | **23.63 km** | **1428.53 ms** | 16 | 24 | **85.5%** |
 
 ---
 
