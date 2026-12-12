@@ -1,4 +1,37 @@
-# Q-Route — Hybrid Quantum-Classical Emergency Rescue Router
+<div align="center">
+
+# ⚡ Q-Route
+
+### Hybrid Quantum-Classical Emergency Rescue Router
+
+**Real-time disaster-response dispatch optimization comparing Qiskit Aer QAOA against a classical exact baseline on live OpenStreetMap corridors.**
+
+[![Track: Quantum Computing](https://img.shields.io/badge/Track-Quantum%20Computing-7C3AED?style=for-the-badge)](https://shields.io/)
+[![Event: UNIVION Chronos De Novo](https://img.shields.io/badge/Event-UNIVION%20Chronos%20De%20Novo-0EA5E9?style=for-the-badge)](https://shields.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](https://opensource.org/licenses/MIT)
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Qiskit](https://img.shields.io/badge/Qiskit-Aer-6929C4?style=flat-square&logo=qiskit&logoColor=white)](https://www.ibm.com/quantum/qiskit)
+[![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white)](https://leafletjs.com/)
+
+</div>
+
+---
+
+## 🖥️ Live Preview
+
+<div align="center">
+  <img src="docs/demo-haldia.jpg" alt="Q-Route Live Preview — Haldia Disaster Preset" width="100%" />
+  <br />
+  <sub><i>Q-Route running the Haldia — Industrial Port Surge & NH-116 Blockade scenario with side-by-side Classical vs. QAOA telemetry.</i></sub>
+</div>
+
+---
+
+## 🚀 Overview
 
 > **Track:** Quantum Computing | **Event:** UNIVION: CHRONOS DE NOVO by SIEEDS Foundation
 
@@ -6,7 +39,7 @@
 
 ---
 
-## Key Features
+## ✨ Key Features
 
 - **Interactive Disaster Presets (OpenStreetMap + Leaflet):** Preconfigured emergency scenarios for **Delhi** (*Yamuna Flood & Ring Road Collapse*), **Kolkata** (*Cyclone Waterlogging & Bridge Closure*), and **Haldia** (*Industrial Port Surge & NH-116 Blockade*).
 - **Dynamic Blocked-Road Toggling:** Click or toggle road edges between the hospital depot and target stops; blocked corridors receive a `10,000 km` penalty in the Haversine distance matrix so both solvers dynamically reroute around disrupted infrastructure.
@@ -15,7 +48,16 @@
 
 ---
 
-## System Architecture
+## 🧠 How It Works
+
+1. **Haversine Matrix & Blocked-Road Penalty:** Computes pairwise great-circle distances between the hospital depot and all emergency stops, injecting a `10,000 km` penalty onto any road segment toggled as blocked so disrupted corridors are avoided.
+2. **Classical Exact Baseline:** Exhaustively evaluates every stop permutation (`itertools.permutations`) over the penalized distance matrix to establish the exact ground-truth optimal rescue loop and distance.
+3. **QUBO-to-Ising Mapping ($N^2$ Qubits):** Formulates the $N$-stop routing problem as a Quadratic Unconstrained Binary Optimization (QUBO) problem with tour-validity constraints and maps it to an Ising Hamiltonian across $N^2$ qubits (up to 4 stops = 16 qubits).
+4. **Qiskit Aer QAOA + COBYLA Optimization:** Executes a parameterized QAOA ansatz on `AerSimulator` using `COBYLA` (`256` optimization shots, `1024` final measurement shots), then decodes and repairs sampled bitstrings into valid dispatch routes alongside full quantum telemetry.
+
+---
+
+## 🏗️ System Architecture
 
 ```mermaid
 flowchart LR
@@ -36,7 +78,7 @@ flowchart LR
 
 ---
 
-## Verified Benchmark Snapshot (Haldia Preset)
+## 📊 Verified Benchmark
 
 Measured on the **Haldia — Industrial Port Surge & NH-116 Blockade** preset (Haldia SD Hospital depot + 4 stops, blocked edge `depot <-> S1`):
 
@@ -47,7 +89,17 @@ Measured on the **Haldia — Industrial Port Surge & NH-116 Blockade** preset (H
 
 ---
 
-## Local Setup & Run
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Quantum & Optimization** | ![Qiskit](https://img.shields.io/badge/Qiskit%20%26%20Aer-6929C4?style=flat-square&logo=qiskit&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy%20COBYLA-8CAAE6?style=flat-square&logo=scipy&logoColor=white) |
+| **Backend API** | ![Python](https://img.shields.io/badge/Python%203.10%2B-3776AB?style=flat-square&logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) ![Pydantic](https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white) ![Uvicorn](https://img.shields.io/badge/Uvicorn-499848?style=flat-square&logo=gunicorn&logoColor=white) |
+| **Frontend & Mapping** | ![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white) ![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white) |
+
+---
+
+## ⚙️ Local Setup & Run
 
 ### Prerequisites
 - **Python 3.10+**
@@ -90,7 +142,9 @@ Open `http://localhost:5173` in your browser (configured in `backend/main.py` CO
 
 ---
 
-## Mandatory Third-Party & Open-Source Disclosures
+## 📜 Mandatory Disclosures
+
+### UNIVION Mandatory Third-Party & Open-Source Disclosures
 
 - **Quantum & Scientific Computing (Python):**
   - `qiskit` & `qiskit-aer` (Apache-2.0) — Quantum circuit construction, transpilation, and `AerSimulator` execution.
@@ -110,7 +164,7 @@ Open `http://localhost:5173` in your browser (configured in `backend/main.py` CO
 
 ---
 
-## Team
+## 👥 Team
 
 - **Jitesh Hati**
 - `[Teammate Names]`
