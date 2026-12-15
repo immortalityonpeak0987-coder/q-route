@@ -167,4 +167,5 @@ Open `http://localhost:5173` in your browser (configured in `backend/main.py` CO
 ## 👥 Team
 
 - **Jitesh Hati**
-- `[Teammate Names]`
+- **Supriya Karmakar**
+- **Swati Suman**
