@@ -157,8 +157,9 @@ Open `http://localhost:5173` in your browser (configured in `backend/main.py` CO
   - `leaflet` (BSD-2-Clause) — Interactive web map rendering.
   - `lucide-react` (ISC) — UI iconography.
   - `tailwindcss`, `postcss`, `autoprefixer`, `vite`, `@vitejs/plugin-react` (MIT) — Styling and build toolchain.
-- **Map Data & Tiles:**
+- **Map Data, Tiles & Routing:**
   - **OpenStreetMap** contributors — Map data and tiles licensed under the **Open Database License (ODbL)**.
+  - **OSRM** (`router.project-osrm.org`, BSD-2-Clause) — OpenStreetMap road-network routing API for driving distance matrices and route geometry, with automatic straight-line Haversine fallback when unavailable.
 - **AI Coding Assistants:**
   - AI coding assistants were used during development for code scaffolding, boilerplate generation, and debugging support; all quantum formulations, integration logic, and benchmark runs were reviewed and verified by the team.
 

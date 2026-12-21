@@ -176,10 +176,14 @@ export default function RouteMap({
 
     // 2. Quantum QAOA route (glowing teal/emerald solid polyline; drawn first so Classical dashes stay visible on overlap)
     if (quantumResult?.route_order?.length > 1) {
-      const coords = quantumResult.route_order
+      const fallbackCoords = quantumResult.route_order
         .map((id) => nodeMap.get(id))
         .filter(Boolean)
         .map((n) => [n.lat, n.lng]);
+      const coords =
+        quantumResult.route_geometry?.length > 1
+          ? quantumResult.route_geometry
+          : fallbackCoords;
 
       if (coords.length > 1) {
         L.polyline(coords, {
@@ -201,10 +205,14 @@ export default function RouteMap({
 
     // 3. Classical route (blue dashed polyline drawn above Quantum so both remain visible when identical)
     if (classicalResult?.route_order?.length > 1) {
-      const coords = classicalResult.route_order
+      const fallbackCoords = classicalResult.route_order
         .map((id) => nodeMap.get(id))
         .filter(Boolean)
         .map((n) => [n.lat, n.lng]);
+      const coords =
+        classicalResult.route_geometry?.length > 1
+          ? classicalResult.route_geometry
+          : fallbackCoords;
 
       if (coords.length > 1) {
         L.polyline(coords, {

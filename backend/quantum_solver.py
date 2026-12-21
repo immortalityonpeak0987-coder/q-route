@@ -1,4 +1,6 @@
+import json
 import time
+import urllib.request
 from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
@@ -8,23 +10,99 @@ from qiskit_aer import AerSimulator
 from scipy.optimize import minimize
 
 BLOCKED_PENALTY_KM = 10_000.0
+OSRM_BASE_URL = "https://router.project-osrm.org"
+OSRM_TIMEOUT_SEC = 4
+OSRM_USER_AGENT = "Q-Route-Hackathon/1.0"
+
+_OSRM_MATRIX_CACHE: Dict[Tuple[Tuple[float, float], ...], np.ndarray] = {}
+_OSRM_GEOMETRY_CACHE: Dict[Tuple[Tuple[float, float], ...], List[List[float]]] = {}
 
 
 def _get_field(obj: Any, key: str) -> Any:
     return obj[key] if isinstance(obj, dict) else getattr(obj, key)
 
 
-def build_distance_matrix(
-    coords: np.ndarray, ids: List[str], blocked_edges: List[List[str]]
-) -> np.ndarray:
-    """Compute pairwise Haversine distances (km) with penalties for blocked edges."""
+def _compute_haversine_matrix(coords: np.ndarray) -> np.ndarray:
+    """Compute pairwise Haversine distances (km) from [lat, lng] coordinates."""
     rad = np.radians(coords)
     lat = rad[:, 0:1]
     lng = rad[:, 1:2]
     dlat = lat - lat.T
     dlng = lng - lng.T
     a = np.sin(dlat / 2) ** 2 + np.cos(lat) * np.cos(lat.T) * np.sin(dlng / 2) ** 2
-    dist = 6371.0 * 2 * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
+    return 6371.0 * 2 * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
+
+
+def _coord_cache_key(points: Sequence[Sequence[float]]) -> Tuple[Tuple[float, float], ...]:
+    return tuple((round(float(p[0]), 6), round(float(p[1]), 6)) for p in points)
+
+
+def _osrm_get_json(url: str) -> Dict[str, Any]:
+    req = urllib.request.Request(url, headers={"User-Agent": OSRM_USER_AGENT})
+    with urllib.request.urlopen(req, timeout=OSRM_TIMEOUT_SEC) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_osrm_distance_matrix(coords: np.ndarray) -> Tuple[np.ndarray, bool]:
+    """Fetch driving distance matrix (km) from OSRM, falling back to Haversine."""
+    n = len(coords)
+    if n < 2:
+        return np.zeros((n, n), dtype=float), True
+
+    key = _coord_cache_key(coords)
+    cached = _OSRM_MATRIX_CACHE.get(key)
+    if cached is not None:
+        return cached.copy(), True
+
+    coord_str = ";".join(f"{float(lng):.6f},{float(lat):.6f}" for lat, lng in coords)
+    url = f"{OSRM_BASE_URL}/table/v1/driving/{coord_str}?annotations=distance"
+    try:
+        data = _osrm_get_json(url)
+        distances = data.get("distances")
+        if data.get("code") != "Ok" or not distances or len(distances) != n:
+            raise ValueError("Invalid OSRM table response")
+        if any(len(row) != n or any(val is None for val in row) for row in distances):
+            raise ValueError("Null or malformed entry in OSRM distance matrix")
+        matrix = np.array(distances, dtype=float) / 1000.0
+        _OSRM_MATRIX_CACHE[key] = matrix
+        return matrix.copy(), True
+    except Exception:
+        return _compute_haversine_matrix(coords), False
+
+
+def fetch_osrm_route_geometry(ordered_lat_lng: List[List[float]]) -> List[List[float]]:
+    """Fetch Leaflet [lat, lng] road geometry from OSRM, falling back to straight segments."""
+    if len(ordered_lat_lng) < 2:
+        return [list(pt) for pt in ordered_lat_lng]
+
+    key = _coord_cache_key(ordered_lat_lng)
+    cached = _OSRM_GEOMETRY_CACHE.get(key)
+    if cached is not None:
+        return [list(pt) for pt in cached]
+
+    coord_str = ";".join(f"{float(lng):.6f},{float(lat):.6f}" for lat, lng in ordered_lat_lng)
+    url = f"{OSRM_BASE_URL}/route/v1/driving/{coord_str}?overview=full&geometries=geojson"
+    try:
+        data = _osrm_get_json(url)
+        routes = data.get("routes")
+        if data.get("code") != "Ok" or not routes:
+            raise ValueError("Invalid OSRM route response")
+        coords_geojson = routes[0].get("geometry", {}).get("coordinates", [])
+        if len(coords_geojson) < 2:
+            raise ValueError("Empty OSRM route geometry")
+        geometry = [[float(pt[1]), float(pt[0])] for pt in coords_geojson]
+        _OSRM_GEOMETRY_CACHE[key] = geometry
+        return [list(pt) for pt in geometry]
+    except Exception:
+        return [list(pt) for pt in ordered_lat_lng]
+
+
+def build_distance_matrix_with_mode(
+    coords: np.ndarray, ids: List[str], blocked_edges: List[List[str]]
+) -> Tuple[np.ndarray, str]:
+    """Compute pairwise road distances (OSRM with Haversine fallback) plus blocked penalties."""
+    dist, used_osrm = fetch_osrm_distance_matrix(coords)
+    routing_mode = "osrm" if used_osrm else "haversine_fallback"
 
     idx_map: Dict[str, int] = {node_id: i for i, node_id in enumerate(ids)}
     for edge in blocked_edges:
@@ -35,6 +113,14 @@ def build_distance_matrix(
             i, j = idx_map[u], idx_map[v]
             dist[i, j] += BLOCKED_PENALTY_KM
             dist[j, i] += BLOCKED_PENALTY_KM
+    return dist, routing_mode
+
+
+def build_distance_matrix(
+    coords: np.ndarray, ids: List[str], blocked_edges: List[List[str]]
+) -> np.ndarray:
+    """Compute pairwise road distances (km) with penalties for blocked edges."""
+    dist, _ = build_distance_matrix_with_mode(coords, ids, blocked_edges)
     return dist
 
 
@@ -209,14 +295,17 @@ def solve_quantum_qaoa(
         + [[_get_field(s, "lat"), _get_field(s, "lng")] for s in stops],
         dtype=float,
     )
-    dist = build_distance_matrix(coords, ids, blocked_edges)
+    dist, routing_mode = build_distance_matrix_with_mode(coords, ids, blocked_edges)
 
     if n_stops == 0:
+        depot_pt = [float(coords[0, 0]), float(coords[0, 1])]
         runtime_ms = round((time.perf_counter() - start) * 1000, 3)
         return {
             "route_order": ["depot", "depot"],
             "total_distance_km": 0.0,
             "runtime_ms": runtime_ms,
+            "route_geometry": [depot_pt, list(depot_pt)],
+            "routing_mode": routing_mode,
             "qubits_used": 0,
             "circuit_depth": 0,
             "shots": 0,
@@ -224,11 +313,15 @@ def solve_quantum_qaoa(
 
     if n_stops == 1:
         tour = [0, 1, 0]
+        ordered_lat_lng = [[float(coords[i, 0]), float(coords[i, 1])] for i in tour]
+        route_geometry = fetch_osrm_route_geometry(ordered_lat_lng)
         runtime_ms = round((time.perf_counter() - start) * 1000, 3)
         return {
             "route_order": [ids[i] for i in tour],
             "total_distance_km": round(_tour_distance(tour, dist), 3),
             "runtime_ms": runtime_ms,
+            "route_geometry": route_geometry,
+            "routing_mode": routing_mode,
             "qubits_used": 1,
             "circuit_depth": 1,
             "shots": 1,
@@ -286,11 +379,15 @@ def solve_quantum_qaoa(
         chosen_tour = min(candidates, key=lambda t: _tour_distance(t, dist))
 
     total_distance_km = round(_tour_distance(chosen_tour, dist), 3)
+    ordered_lat_lng = [[float(coords[i, 0]), float(coords[i, 1])] for i in chosen_tour]
+    route_geometry = fetch_osrm_route_geometry(ordered_lat_lng)
     runtime_ms = round((time.perf_counter() - start) * 1000, 3)
     return {
         "route_order": [ids[i] for i in chosen_tour],
         "total_distance_km": total_distance_km,
         "runtime_ms": runtime_ms,
+        "route_geometry": route_geometry,
+        "routing_mode": routing_mode,
         "qubits_used": n_qubits,
         "circuit_depth": circuit_depth,
         "shots": final_shots,

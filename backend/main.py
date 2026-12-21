@@ -8,9 +8,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 try:
-    from .quantum_solver import build_distance_matrix, solve_quantum_qaoa
+    from .quantum_solver import (
+        build_distance_matrix_with_mode,
+        fetch_osrm_route_geometry,
+        solve_quantum_qaoa,
+    )
 except ImportError:
-    from quantum_solver import build_distance_matrix, solve_quantum_qaoa
+    from quantum_solver import (
+        build_distance_matrix_with_mode,
+        fetch_osrm_route_geometry,
+        solve_quantum_qaoa,
+    )
 
 app = FastAPI(title="Q-Route API")
 app.add_middleware(
@@ -42,6 +50,8 @@ class SolveResponse(BaseModel):
     route_order: List[str]
     total_distance_km: float
     runtime_ms: float
+    route_geometry: List[List[float]] = []
+    routing_mode: str = "osrm"
 
 
 class QuantumSolveResponse(SolveResponse):
@@ -108,7 +118,7 @@ def solve_classical(req: SolveRequest):
         [[req.depot.lat, req.depot.lng]] + [[s.lat, s.lng] for s in req.stops],
         dtype=float,
     )
-    dist = build_distance_matrix(coords, ids, req.blocked_edges)
+    dist, routing_mode = build_distance_matrix_with_mode(coords, ids, req.blocked_edges)
 
     best_tour = [0, 0]
     best_cost = float("inf")
@@ -122,11 +132,16 @@ def solve_classical(req: SolveRequest):
     else:
         best_cost = 0.0
 
+    ordered_lat_lng = [[float(coords[i, 0]), float(coords[i, 1])] for i in best_tour]
+    route_geometry = fetch_osrm_route_geometry(ordered_lat_lng) if req.stops else ordered_lat_lng
+
     runtime_ms = round((time.perf_counter() - start) * 1000, 3)
     return SolveResponse(
         route_order=[ids[i] for i in best_tour],
         total_distance_km=round(float(best_cost), 3),
         runtime_ms=runtime_ms,
+        route_geometry=route_geometry,
+        routing_mode=routing_mode,
     )
 
 
