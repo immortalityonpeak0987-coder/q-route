@@ -4,8 +4,9 @@
 
 ### Hybrid Quantum-Classical Emergency Rescue Router
 
-**Real-time disaster-response dispatch optimization comparing Qiskit Aer QAOA against a classical exact baseline on live OpenStreetMap corridors.**
+**Real-time disaster-response dispatch optimization combining live OpenStreetMap/OSRM road-network routing with Qiskit Aer QAOA and a dual-mode Dispatch + Quantum Lab UI.**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-q--route--frontend.vercel.app-00C7B7?style=for-the-badge&logo=vercel&logoColor=white)](https://q-route-frontend.vercel.app/)
 [![Track: Quantum Computing](https://img.shields.io/badge/Track-Quantum%20Computing-7C3AED?style=for-the-badge)](https://shields.io/)
 [![Event: UNIVION Chronos De Novo](https://img.shields.io/badge/Event-UNIVION%20Chronos%20De%20Novo-0EA5E9?style=for-the-badge)](https://shields.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](https://opensource.org/licenses/MIT)
@@ -16,6 +17,7 @@
 [![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white)](https://leafletjs.com/)
+[![OSRM](https://img.shields.io/badge/OSRM-Road%20Routing-2563EB?style=flat-square&logo=openstreetmap&logoColor=white)](https://project-osrm.org/)
 
 </div>
 
@@ -24,10 +26,12 @@
 ## 🖥️ Live Preview
 
 <div align="center">
-  <img src="docs/demo-haldia.jpg" alt="Q-Route Live Preview — Haldia Disaster Preset" width="100%" />
+  <img src="docs/demo-dispatch.jpg" alt="Q-Route Live Preview — Delhi Disaster Preset (Dispatch View)" width="100%" />
   <br />
-  <sub><i>Q-Route running the Haldia — Industrial Port Surge & NH-116 Blockade scenario with side-by-side Classical vs. QAOA telemetry.</i></sub>
+  <sub><i>Q-Route running the Delhi — Yamuna Flood & Ring Road Collapse preset with real OSRM curving road geometry and the jargon-free Ambulance Dispatch View.</i></sub>
 </div>
+
+> **Live Demo:** [q-route-frontend.vercel.app](https://q-route-frontend.vercel.app/) — Deployed with a **Vercel** frontend and a **Render** FastAPI/Qiskit backend.
 
 ---
 
@@ -35,22 +39,24 @@
 
 > **Track:** Quantum Computing | **Event:** UNIVION: CHRONOS DE NOVO by SIEEDS Foundation
 
-**Q-Route** is a hybrid quantum-classical disaster-response routing platform that computes optimal emergency dispatch loops across flood- or blockade-affected urban corridors. It runs a real **Qiskit Aer QAOA** quantum solver side-by-side against a **classical exact baseline** on interactive OpenStreetMap scenarios, allowing emergency planners to toggle blocked road segments in real time and inspect route distance, latency, and quantum circuit telemetry.
+**Q-Route** is a hybrid quantum-classical disaster-response routing platform that computes optimal emergency dispatch loops across flood- or blockade-affected urban corridors. It runs a real **Qiskit Aer QAOA** quantum solver side-by-side against a **classical exact baseline** over live **OpenStreetMap/OSRM road-network geometry**, presenting operators with a jargon-free **Dispatch View** while letting judges inspect circuit telemetry in **Quantum Lab**.
 
 ---
 
 ## ✨ Key Features
 
 - **Interactive Disaster Presets (OpenStreetMap + Leaflet):** Preconfigured emergency scenarios for **Delhi** (*Yamuna Flood & Ring Road Collapse*), **Kolkata** (*Cyclone Waterlogging & Bridge Closure*), and **Haldia** (*Industrial Port Surge & NH-116 Blockade*).
-- **Dynamic Blocked-Road Toggling:** Click or toggle road edges between the hospital depot and target stops; blocked corridors receive a `10,000 km` penalty in the Haversine distance matrix so both solvers dynamically reroute around disrupted infrastructure.
+- **Live OSRM Road-Network Routing:** Queries OSRM `table/v1/driving` for real driving distance matrices and `route/v1/driving` for curving GeoJSON road polylines, cached in memory with an automatic `4s`-timeout Haversine fallback when the routing API is unreachable.
+- **Dual-Mode UX (`Dispatch View` vs. `Quantum Lab`):** Operators get a jargon-free **Dispatch View** showing the turn-by-turn stop sequence, total road distance, ETA, and bypassed roadblocks, while judges can toggle to **Quantum Lab** for side-by-side QAOA vs. Classical telemetry.
+- **Dynamic Blocked-Road Toggling:** Click or toggle road edges between the hospital depot and target stops; blocked corridors receive a `10,000 km` penalty in the routing distance matrix so both solvers dynamically reroute around disrupted infrastructure.
 - **Real Quantum QAOA Solver (`Qiskit Aer`):** Encodes the $N$-stop Vehicle Routing / Traveling Salesperson Problem as a QUBO/Ising Hamiltonian on $N^2$ qubits (up to 4 stops = 16 qubits), optimizes variational $\gamma, \beta$ parameters via `COBYLA` (`256` optimization shots, `1024` final measurement shots) on `AerSimulator`, and decodes/repairs sampled bitstrings into valid rescue tours.
-- **Classical Exact Baseline:** Evaluates all stop permutations (`itertools.permutations`) over the same Haversine + penalty matrix to provide an exact ground-truth optimality benchmark.
+- **Classical Exact Baseline:** Evaluates all stop permutations (`itertools.permutations`) over the same penalized routing distance matrix to provide an exact ground-truth optimality benchmark.
 
 ---
 
 ## 🧠 How It Works
 
-1. **Haversine Matrix & Blocked-Road Penalty:** Computes pairwise great-circle distances between the hospital depot and all emergency stops, injecting a `10,000 km` penalty onto any road segment toggled as blocked so disrupted corridors are avoided.
+1. **Live OSRM Road-Network Routing & Blocked-Road Penalty:** Fetches pairwise driving distances via OSRM `table/v1/driving` and curving road polylines via `route/v1/driving` (cached in memory with automatic `4s`-timeout Haversine fallback), then injects a `10,000 km` penalty onto any road segment toggled as blocked.
 2. **Classical Exact Baseline:** Exhaustively evaluates every stop permutation (`itertools.permutations`) over the penalized distance matrix to establish the exact ground-truth optimal rescue loop and distance.
 3. **QUBO-to-Ising Mapping ($N^2$ Qubits):** Formulates the $N$-stop routing problem as a Quadratic Unconstrained Binary Optimization (QUBO) problem with tour-validity constraints and maps it to an Ising Hamiltonian across $N^2$ qubits (up to 4 stops = 16 qubits).
 4. **Qiskit Aer QAOA + COBYLA Optimization:** Executes a parameterized QAOA ansatz on `AerSimulator` using `COBYLA` (`256` optimization shots, `1024` final measurement shots), then decodes and repairs sampled bitstrings into valid dispatch routes alongside full quantum telemetry.
@@ -61,9 +67,9 @@
 
 ```mermaid
 flowchart LR
-    UI["React + Vite + Tailwind UI<br/>(Leaflet + OpenStreetMap Tiles)"]
+    UI["React + Vite + Tailwind Dual-Mode UI<br/>(Dispatch View / Quantum Lab + Leaflet Map)"]
     API["FastAPI Backend<br/>(GET /presets, POST /solve/*)"]
-    DIST["Haversine Distance Matrix<br/>+ Blocked-Edge Penalty (10,000 km)"]
+    DIST["OSRM Road-Network Matrix + Geometry<br/>(Auto Haversine Fallback + 10,000 km Block Penalty)"]
     CL["Classical Exact Solver<br/>(Exhaustive Permutations)"]
     QU["Quantum QAOA Solver<br/>(N^2 QUBO -> Ising -> Qiskit AerSimulator + COBYLA)"]
 
@@ -80,7 +86,7 @@ flowchart LR
 
 ## 📊 Verified Benchmark
 
-Measured on the **Haldia — Industrial Port Surge & NH-116 Blockade** preset (Haldia SD Hospital depot + 4 stops, blocked edge `depot <-> S1`):
+Measured on the **Haldia — Industrial Port Surge & NH-116 Blockade** preset (Haldia SD Hospital depot + 4 stops, blocked edge `depot <-> S1`). These verified figures were recorded on the **deterministic Haversine baseline** (`20.20 km` Classical vs. `23.63 km` QAOA, `85.5%` optimality match, `16 qubits`, `depth 24`); live OSRM mode computes full driving road distances on the same QUBO/QAOA pipeline.
 
 | Solver | Route Distance | Runtime | Qubits Used | Circuit Depth | Optimality Match |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -95,7 +101,7 @@ Measured on the **Haldia — Industrial Port Surge & NH-116 Blockade** preset (H
 | :--- | :--- |
 | **Quantum & Optimization** | ![Qiskit](https://img.shields.io/badge/Qiskit%20%26%20Aer-6929C4?style=flat-square&logo=qiskit&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy%20COBYLA-8CAAE6?style=flat-square&logo=scipy&logoColor=white) |
 | **Backend API** | ![Python](https://img.shields.io/badge/Python%203.10%2B-3776AB?style=flat-square&logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) ![Pydantic](https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white) ![Uvicorn](https://img.shields.io/badge/Uvicorn-499848?style=flat-square&logo=gunicorn&logoColor=white) |
-| **Frontend & Mapping** | ![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white) ![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white) |
+| **Frontend & Mapping** | ![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white) ![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white) ![OSRM](https://img.shields.io/badge/OSRM-Road%20Routing-2563EB?style=flat-square&logo=openstreetmap&logoColor=white) |
 
 ---
 
@@ -105,7 +111,17 @@ Measured on the **Haldia — Industrial Port Surge & NH-116 Blockade** preset (H
 - **Python 3.10+**
 - **Node.js 18+** & **npm**
 
-### 1. Backend (FastAPI + Qiskit Aer)
+### Quick Start (Windows 1-Click)
+
+Double-click or run `start.bat` from the project root to launch both the FastAPI backend (`:8000`) and Vite frontend (`:5173`) together:
+
+```bat
+start.bat
+```
+
+### Manual Setup
+
+#### 1. Backend (FastAPI + Qiskit Aer)
 
 Dependencies defined in `backend/requirements.txt`: `fastapi`, `uvicorn`, `pydantic`, `numpy`, `qiskit`, `qiskit-aer`, `scipy`.
 
@@ -128,7 +144,7 @@ cd backend
 uvicorn main:app --reload --port 8000
 ```
 
-### 2. Frontend (React + Vite + Leaflet)
+#### 2. Frontend (React + Vite + Leaflet)
 
 Dependencies defined in `frontend/package.json`: `react`, `react-dom`, `leaflet`, `lucide-react` (dev: `@vitejs/plugin-react`, `tailwindcss`, `postcss`, `autoprefixer`, `@types/react`, `@types/react-dom`).
 
@@ -138,7 +154,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser (configured in `backend/main.py` CORS `allow_origins`).
+Open `http://localhost:5173` in your browser.
 
 ---
 
