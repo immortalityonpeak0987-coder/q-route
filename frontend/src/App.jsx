@@ -193,6 +193,7 @@ export default function App() {
         />
 
         <ComparisonScorecard
+          depot={depot}
           classicalResult={classicalResult}
           quantumResult={quantumResult}
           isSolving={isSolving}
