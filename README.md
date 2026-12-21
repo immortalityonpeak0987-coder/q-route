@@ -6,7 +6,6 @@
 
 **Real-time disaster-response dispatch optimization combining live OpenStreetMap/OSRM road-network routing with Qiskit Aer QAOA and a dual-mode Dispatch + Quantum Lab UI.**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-q--route--frontend.vercel.app-00C7B7?style=for-the-badge&logo=vercel&logoColor=white)](https://q-route-frontend.vercel.app/)
 [![Track: Quantum Computing](https://img.shields.io/badge/Track-Quantum%20Computing-7C3AED?style=for-the-badge)](https://shields.io/)
 [![Event: UNIVION Chronos De Novo](https://img.shields.io/badge/Event-UNIVION%20Chronos%20De%20Novo-0EA5E9?style=for-the-badge)](https://shields.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](https://opensource.org/licenses/MIT)
@@ -26,12 +25,18 @@
 ## 🖥️ Live Preview
 
 <div align="center">
-  <img src="docs/demo-dispatch.jpg" alt="Q-Route Live Preview — Delhi Disaster Preset (Dispatch View)" width="100%" />
+  <img src="docs/demo-dispatch.png" alt="Q-Route Ambulance Dispatch View — Delhi Yamuna Flood & Ring Road Collapse (Live OSRM)" width="100%" />
   <br />
-  <sub><i>Q-Route running the Delhi — Yamuna Flood & Ring Road Collapse preset with real OSRM curving road geometry and the jargon-free Ambulance Dispatch View.</i></sub>
+  <sub><i><b>Ambulance Dispatch View (Jargon-free):</b> Live OSRM road network, 66.89 km route, ETA ~134 min, 1 roadblock bypassed, and turn-by-turn stop sequence.</i></sub>
 </div>
 
-> **Live Demo:** [q-route-frontend.vercel.app](https://q-route-frontend.vercel.app/) — Deployed with a **Vercel** frontend and a **Render** FastAPI/Qiskit backend.
+<br />
+
+<div align="center">
+  <img src="docs/demo-quantum-lab.png" alt="Q-Route Quantum Lab View — Delhi Yamuna Flood & Ring Road Collapse (Live OSRM)" width="100%" />
+  <br />
+  <sub><i><b>Quantum Lab View (Judge Benchmark):</b> Side-by-side Classical Exact vs. 16-qubit Qiskit Aer QAOA telemetry (82.8% optimality match, circuit depth 24).</i></sub>
+</div>
 
 ---
 
@@ -86,12 +91,14 @@ flowchart LR
 
 ## 📊 Verified Benchmark
 
-Measured on the **Haldia — Industrial Port Surge & NH-116 Blockade** preset (Haldia SD Hospital depot + 4 stops, blocked edge `depot <-> S1`). These verified figures were recorded on the **deterministic Haversine baseline** (`20.20 km` Classical vs. `23.63 km` QAOA, `85.5%` optimality match, `16 qubits`, `depth 24`); live OSRM mode computes full driving road distances on the same QUBO/QAOA pipeline.
+Measured on the **Delhi — Yamuna Flood & Ring Road Collapse** live OSRM benchmark (AIIMS Trauma Center depot + 4 stops, blocked edge `S1 <-> S2`).
 
 | Solver | Route Distance | Runtime | Qubits Used | Circuit Depth | Optimality Match |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Classical Exact Baseline** | **20.20 km** | **0.42 ms** | 0 | — | 100.0% (Ground Truth) |
-| **Quantum QAOA (Qiskit Aer)** | **23.63 km** | **1428.53 ms** | 16 | 24 | **85.5%** |
+| **Classical Exact Baseline** | **55.38 km** | **2310.97 ms** (includes live OSRM road-matrix & geometry fetch) | 0 (Exact) | — | 100.0% (Ground Truth) |
+| **Quantum QAOA (Qiskit Aer)** | **66.89 km** | **4136.89 ms** (includes live OSRM + 16-qubit QAOA/COBYLA) | 16 | 24 | **82.8%** |
+
+> *Note: Reported runtimes include live OSRM API road-matrix and geometry fetching alongside solver execution.*
 
 ---
 
