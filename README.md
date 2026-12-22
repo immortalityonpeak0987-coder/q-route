@@ -4,9 +4,11 @@
 
 **Hybrid Quantum-Classical Emergency Rescue Router**
 
-[[https://img.shields.io/badge/Track-Quantum%20Computing-7C3AED?style=flat-square]](https://shields.io/)
-[[https://img.shields.io/badge/UNIVION-Chronos%20De%20Novo-0EA5E9?style=flat-square]](https://shields.io/)
-[[https://img.shields.io/badge/License-MIT-22C55E?style=flat-square]](https://opensource.org/licenses/MIT)
+<p>
+  <img src="https://img.shields.io/badge/Track-Quantum%20Computing-7C3AED?style=flat-square" alt="Track: Quantum Computing" />
+  <img src="https://img.shields.io/badge/UNIVION-Chronos%20De%20Novo-0EA5E9?style=flat-square" alt="UNIVION Chronos De Novo" />
+  <img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square" alt="License: MIT" />
+</p>
 
 </div>
 
@@ -29,10 +31,12 @@ Because ambulance dispatchers don't need quantum jargon, the UI splits cleanly i
 ## Preview
 
 **Ambulance Dispatch View (Delhi — Yamuna Flood & Ring Road Collapse)**
-[docs/demo-dispatch.png]
+
+<img src="docs/demo-dispatch.png" alt="Q-Route Dispatch View" width="100%" />
 
 **Quantum Lab View (Classical Exact vs. 16-Qubit Qiskit Aer QAOA)**
-[docs/demo-quantum-lab.png]
+
+<img src="docs/demo-quantum-lab.png" alt="Q-Route Quantum Lab" width="100%" />
 
 ---
 
@@ -40,19 +44,19 @@ Because ambulance dispatchers don't need quantum jargon, the UI splits cleanly i
 
 ```mermaid
 flowchart LR
-    UI["React + Leaflet UI<br/>(Dispatch View / Quantum Lab)"]
+    UI["React + Leaflet UI<br/>(Dispatch / Quantum Lab)"]
     API["FastAPI Backend"]
-    ROUTING["OSRM Road Matrix & Geometry<br/>(4s Haversine Fallback + 10,000 km Block Penalty)"]
-    CL["Classical Exact Solver<br/>(All Permutations)"]
-    QU["Quantum QAOA Solver<br/>(QUBO -> Ising -> Qiskit Aer + COBYLA)"]
+    ROUTING["OSRM Matrix & Geometry<br/>(4s Fallback + 10k km Penalty)"]
+    CL["Classical Exact<br/>(Permutations)"]
+    QU["Quantum QAOA<br/>(Qiskit Aer + COBYLA)"]
 
-    UI -->|"depot, stops, blocked_edges"| API
+    UI -->|"Request"| API
     API --> ROUTING
     ROUTING --> CL
     ROUTING --> QU
     CL --> API
     QU --> API
-    API -->|"Routes, Geometry & Telemetry"| UI
+    API -->|"Routes & Telemetry"| UI
 ```
 
 - **Live Road Routing:** Uses OSRM (`table/v1/driving` + `route/v1/driving`) with in-memory caching and an automatic `4s`-timeout Haversine fallback. Blocked corridors receive a `10,000 km` penalty.
