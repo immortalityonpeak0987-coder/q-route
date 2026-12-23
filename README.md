@@ -91,6 +91,10 @@ flowchart LR
 ```bat
 start.bat
 ```
+### macOS / Linux (1-Command)
+```bash
+bash start.sh
+```
 
 ### Manual Setup
 
