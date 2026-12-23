@@ -115,16 +115,17 @@ Measured on the **Delhi — Yamuna Flood & Ring Road Collapse** live OSRM benchm
 ## ⚙️ Local Setup & Run
 
 ### Prerequisites
-- **Python 3.10+**
-- **Node.js 18+** & **npm**
+- **Python 3.10–3.12**
+- **Node.js 18+** (works with `npm` or `pnpm`)
 
-### Quick Start (Windows 1-Click)
+### Quick Start (1-Command Launch)
 
-Double-click or run `start.bat` from the project root to launch both the FastAPI backend (`:8000`) and Vite frontend (`:5173`) together:
+Launch both the FastAPI backend (`:8000`) and Vite frontend (`:5173`) together from the project root:
 
-```bat
-start.bat
-```
+| OS | Command |
+| :--- | :--- |
+| **macOS / Linux** | `bash start.sh` (or `./start.sh`) |
+| **Windows** | `start.bat` (or double-click it) |
 
 ### Manual Setup
 
@@ -153,12 +154,12 @@ uvicorn main:app --reload --port 8000
 
 #### 2. Frontend (React + Vite + Leaflet)
 
-Dependencies defined in `frontend/package.json`: `react`, `react-dom`, `leaflet`, `lucide-react` (dev: `@vitejs/plugin-react`, `tailwindcss`, `postcss`, `autoprefixer`, `@types/react`, `@types/react-dom`).
+Dependencies defined in `frontend/package.json`: `react`, `react-dom`, `leaflet`, `lucide-react` (dev: `vite`, `@vitejs/plugin-react`, `tailwindcss`, `postcss`, `autoprefixer`, `@types/react`, `@types/react-dom`).
 
 ```bash
 cd frontend
-npm install
-npm run dev
+npm install   # or: pnpm install
+npm run dev   # or: pnpm run dev
 ```
 
 Open `http://localhost:5173` in your browser.
